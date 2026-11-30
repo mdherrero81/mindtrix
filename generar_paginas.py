@@ -155,7 +155,30 @@ FICHA = """<dialog id="ficha" aria-labelledby="titulo-ficha"><div class="dialog-
 
 def contenido_rubro(rubro):
     slug, nombre, descripcion, icono, disponible = rubro
-    if disponible:
+    if slug == "jardineria":
+        catalogo = """<div class="mx-section-heading">
+<div><h2>Jardinería en casa</h2>
+<p>Próximamente · Guías y fichas para armar tu primera huerta en macetas.</p></div>
+</div>
+<div class="mx-list">
+<article class="mx-category jardineria">
+<h3>Huerta en macetas</h3>
+<p>Elegí un lugar, prepará una jardinera con drenaje y sembrá rúcula, lechuga o rabanito.</p>
+<span class="mx-status">PDF · 7 páginas</span>
+</article>
+<article class="mx-category jardineria">
+<h3>Riego y cuidados</h3>
+<p>Revisá la humedad, adaptá el riego al clima y registrá los cambios en tus plantas.</p>
+<span class="mx-status">PDF · 6 páginas</span>
+</article>
+<article class="mx-category jardineria">
+<h3>Pack Mi primera huerta</h3>
+<p>Dos guías y cuatro fichas imprimibles de siembra, riego, crecimiento y cosecha.</p>
+<span class="mx-status">PDF · 19 páginas</span>
+</article>
+</div>
+<p class="mx-collection-link">Mientras tanto, explorá <a href="/#guias">las guías disponibles</a>.</p>"""
+    elif disponible:
         catalogo = f"""<h2>Guías de {nombre}</h2>
 <div class="cards" id="productos" data-tema="{slug}" aria-live="polite"></div>
 <noscript>Activá JavaScript para ver las guías.</noscript>
