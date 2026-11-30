@@ -20,6 +20,13 @@ def enlace(slug, nombre, actual=None):
 
 def pagina(titulo, descripcion, contenido, actual=None, script=False):
     menu = "".join(enlace(slug, nombre, actual) for slug, nombre, *_ in RUBROS)
+    es_portada = actual is None
+    clase_portada = " mx-home" if es_portada else ""
+    navegacion = ('<nav class="mx-home-nav" aria-label="Navegación principal">'
+                  '<a href="#guias">Guías</a><a href="#rubros">Rubros</a>'
+                  '<a href="#packs">Packs</a><a href="#compra">Cómo comprar</a></nav>') if es_portada else ''
+    enlace_coleccion = '' if es_portada else '<a class="mx-collection" href="/taller-curioso/">Taller Curioso</a>'
+    menu_rubros = '' if es_portada else f'<nav class="mx-nav mx-wrap" aria-label="Rubros"><a href="/" >Inicio</a>{menu}</nav>'
     javascript = '<script defer src="/catalogo.js"></script>' if script else ''
     return f"""<!doctype html>
 <html lang="es-AR">
@@ -32,12 +39,12 @@ def pagina(titulo, descripcion, contenido, actual=None, script=False):
 <link rel="stylesheet" href="/mindtrix.css">
 {javascript}
 </head>
-<body class="mindtrix">
+<body class="mindtrix{clase_portada}">
 <header class="mx-header"><div class="mx-wrap mx-top">
 <a class="mx-brand" href="/" aria-label="Mindtrix, inicio"><span aria-hidden="true">✳</span>mindtrix</a>
-<a class="mx-collection" href="/taller-curioso/">Taller Curioso</a>
+{navegacion}{enlace_coleccion}
 </div>
-<nav class="mx-nav mx-wrap" aria-label="Rubros"><a href="/" {'aria-current="page"' if actual is None else ''}>Inicio</a>{menu}</nav>
+{menu_rubros}
 </header>
 <main>{contenido}</main>
 <footer class="mx-footer"><div class="mx-wrap"><a class="mx-brand" href="/"><span aria-hidden="true">✳</span>mindtrix</a><a href="/#rubros">Explorar rubros</a></div></footer>
@@ -48,7 +55,7 @@ def pagina(titulo, descripcion, contenido, actual=None, script=False):
 
 def tarjeta(rubro):
     slug, nombre, descripcion, icono, disponible = rubro
-    estado = "1 guía" if disponible else "Sin guías por ahora"
+    estado = "1 guía disponible" if disponible else "Próximamente"
     return f"""<a class="mx-category {slug}" href="/{slug}/">
 <span class="mx-icon" aria-hidden="true">{icono}</span>
 <h3>{nombre}</h3><p>{descripcion}</p><span class="mx-status">{estado}</span>
@@ -56,28 +63,86 @@ def tarjeta(rubro):
 
 
 portada = f"""
-<section class="mx-hero"><div class="mx-wrap mx-hero-grid">
-<div><p class="mx-label">BIBLIOTECA DIGITAL</p><h1>Aprendé algo distinto.<br><em>Hacé algo nuevo.</em></h1>
-<p class="mx-intro">Guías en PDF para explorar temas, aprender técnicas y llevar ideas a la práctica.</p>
-<a class="mx-button" href="#rubros">Explorar rubros</a></div>
-<a class="mx-feature" href="/taller-curioso/" aria-label="Explorar la colección Taller Curioso">
-<div class="mx-covers"><img src="/robotica.jpg" alt="" width="711" height="920"><img src="/ciencia.jpg" alt="" width="650" height="920"></div>
-<div class="mx-feature-caption"><span>Colección destacada</span><strong>Taller Curioso</strong></div></a>
-</div></section>
-<section class="mx-wrap mx-rubros" id="rubros"><h2>Explorá por rubro</h2>
-<div class="mx-list">{''.join(map(tarjeta, RUBROS))}</div></section>
+<section class="mx-home-hero" aria-labelledby="mx-home-titulo">
+  <div class="mx-wrap mx-home-hero-grid">
+    <div class="mx-home-intro">
+      <h1 id="mx-home-titulo">Aprendé algo distinto.<br><em>Hacé algo nuevo.</em></h1>
+      <p>Inventos, experimentos y manualidades para hacer en casa. Elegí una guía en PDF, juntá los materiales y creá paso a paso.</p>
+      <div class="mx-actions">
+        <a class="mx-button" href="#guias">Ver guías disponibles</a>
+        <a class="mx-text-link" href="#rubros">Explorar rubros</a>
+      </div>
+    </div>
+    <a class="mx-home-showcase" href="/taller-curioso/" aria-label="Explorá Taller Curioso">
+      <div class="mx-home-books">
+        <img src="/robotica.jpg" alt="" width="711" height="920" fetchpriority="high">
+        <img src="/ciencia.jpg" alt="" width="650" height="920">
+      </div>
+      <span>Taller Curioso</span>
+    </a>
+  </div>
+</section>
+<section class="mx-wrap mx-rubros mx-home-guides" id="guias" aria-labelledby="mx-guias-titulo">
+  <div class="mx-section-heading">
+    <div><h2 id="mx-guias-titulo">Guías para empezar</h2>
+    <p>Proyectos con lista de materiales e instrucciones paso a paso.</p></div>
+    <a class="mx-text-link" href="/taller-curioso/#catalogo">Ver colección completa</a>
+  </div>
+  <div class="mx-guide-grid">
+    <article class="mx-guide">
+      <div class="mx-guide-art mx-guide-art-robotica"><img src="/robotica.jpg" alt="Portada de Robótica Casera" width="711" height="920" loading="lazy"></div>
+      <div class="mx-guide-body">
+        <p class="mx-guide-meta">PDF · 11 páginas · 4 proyectos</p>
+        <h3>Robótica Casera</h3>
+        <p>Construí una mano robótica, un puente levadizo hidráulico y otros mecanismos con cartón, palitos y componentes simples.</p>
+        <div class="mx-guide-footer"><strong>$900 <small>ARS</small></strong><a class="mx-collection" href="/robotica/?guia=robotica">Ver guía de robótica</a></div>
+      </div>
+    </article>
+    <article class="mx-guide">
+      <div class="mx-guide-art mx-guide-art-ciencia"><img src="/ciencia.jpg" alt="Portada de Ciencia y arte en casa" width="650" height="920" loading="lazy"></div>
+      <div class="mx-guide-body">
+        <p class="mx-guide-meta">PDF · 9 páginas · 6 actividades</p>
+        <h3>Ciencia y arte en casa</h3>
+        <p>Hacé un arcoíris caminante, una lámpara de lava casera y una pintura con sal usando materiales cotidianos.</p>
+        <div class="mx-guide-footer"><strong>$900 <small>ARS</small></strong><a class="mx-collection" href="/ciencia/?guia=ciencia">Ver guía de ciencia y arte</a></div>
+      </div>
+    </article>
+  </div>
+</section>
+<section class="mx-home-topics" id="rubros" aria-labelledby="mx-rubros-titulo">
+  <div class="mx-wrap mx-rubros">
+    <h2 id="mx-rubros-titulo">Explorá por rubro</h2>
+    <div class="mx-list">{''.join(map(tarjeta, RUBROS))}</div>
+  </div>
+</section>
 <section class="mx-wrap mx-rubros" id="packs" aria-labelledby="titulo-packs">
-<h2 id="titulo-packs">Packs educativos</h2>
-<p class="section-copy">Próximamente · $4.500 ARS por pack</p>
-<div class="mx-list">
-<article class="mx-category"><h3>Guía de Robótica</h3><p>+190 proyectos prácticos.</p></article>
-<article class="mx-category"><h3>Kit de Estimulación Inteligente</h3><p>+500 actividades y manualidades.</p></article>
-<article class="mx-category"><h3>Más de 100 Experimentos Científicos para Niños</h3><p>Experimentos para explorar ciencia en casa.</p></article>
-<article class="mx-category"><h3>Kit de Gimnasia Cerebral e Inteligencia Emocional</h3><p>Ejercicios de atención y concentración.</p></article>
-<article class="mx-category"><h3>Curso Completo de Inglés para Niños</h3><p>Vocabulario, dinámicas lúdicas y fichas ilustradas.</p></article>
-<article class="mx-category"><h3>Mega Pack de Plantillas Imprimibles</h3><p>Paper Toys 3D, recortables y tableros de seguimiento de logros.</p></article>
-</div></section>
+  <div class="mx-section-heading">
+    <div><h2 id="titulo-packs">Packs educativos</h2>
+    <p>Próximamente · $4.500 ARS por pack</p></div>
+  </div>
+  <ul class="mx-pack-list">
+    <li><h3>Guía de Robótica</h3><p>Más de 190 proyectos prácticos.</p></li>
+    <li><h3>Kit de Estimulación Inteligente</h3><p>Más de 500 actividades y manualidades.</p></li>
+    <li><h3>Experimentos Científicos para Niños</h3><p>Más de 100 experimentos para explorar ciencia en casa.</p></li>
+    <li><h3>Gimnasia Cerebral e Inteligencia Emocional</h3><p>Ejercicios de atención y concentración.</p></li>
+    <li><h3>Curso Completo de Inglés para Niños</h3><p>Vocabulario, juegos y fichas ilustradas.</p></li>
+    <li><h3>Mega Pack de Plantillas Imprimibles</h3><p>Figuras de papel 3D, recortables y tableros para registrar logros.</p></li>
+  </ul>
+</section>
+<section class="mx-home-help" id="compra" aria-labelledby="mx-compra-titulo">
+  <div class="mx-wrap mx-rubros mx-help-grid">
+    <div><h2 id="mx-compra-titulo">Cómo comprar</h2>
+    <p>Pagá con Mercado Pago y descargá la guía desde Mindtrix.</p>
+    <a class="mx-text-link" href="/mi-compra/">Recuperar una compra</a></div>
+    <div class="mx-help-details">
+      <details open><summary>¿Dónde encuentro mi PDF?</summary><p>Al volver de Mercado Pago, verificá el pedido en Mindtrix. Cuando se confirme el pago, vas a ver el enlace de descarga en el carrito. Tenés 48 horas desde esa confirmación para descargarlo.</p></details>
+      <details><summary>¿Necesito una cuenta para comprar?</summary><p>Podés comprar como invitado. Guardá el enlace privado de tu pedido para volver a consultarlo desde otro dispositivo.</p></details>
+      <details><summary>¿Qué recibo y qué materiales necesito?</summary><p>Recibís una guía digital que podés leer o imprimir. Antes de empezar, revisá la lista de materiales y los pasos que requieren acompañamiento de un adulto.</p></details>
+    </div>
+  </div>
+</section>
 """
+
 
 FICHA = """<dialog id="ficha" aria-labelledby="titulo-ficha"><div class="dialog-inner">
 <form method="dialog"><button class="close" aria-label="Cerrar ficha">×</button></form>
@@ -108,7 +173,7 @@ def contenido_rubro(rubro):
 
 
 (DIST / "index.html").write_text(
-    pagina("Mindtrix · Guías digitales por rubro", "Guías en PDF para aprender y crear.", portada),
+    pagina("Mindtrix · Guías en PDF para hacer en casa", "Guías en PDF de robótica, ciencia y arte para hacer en casa. Explorá proyectos, materiales y actividades.", portada),
     encoding="utf-8",
 )
 for rubro in RUBROS:

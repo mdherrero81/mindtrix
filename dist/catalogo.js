@@ -73,7 +73,7 @@ function mostrarProductos(filtro) {
         <p class="edition">${kit.parte}</p>
         <h3>${kit.titulo}</h3>
         <p>${kit.descripcion}</p>
-        <div class="card-end"><span>PDF · ${kit.actividades.length} actividades · <strong>${pesos.format(kit.precio)} ARS</strong></span><button type="button" aria-label="Ver el kit ${kit.titulo}">Ver kit</button></div>
+        <div class="card-end"><span>PDF · ${kit.actividades.length} actividades · <strong>${pesos.format(kit.precio)} ARS</strong></span><button type="button" aria-label="Ver la guía ${kit.titulo}">Ver guía</button></div>
       </div>`;
     card.querySelector('button').addEventListener('click', () => mostrarFicha(kit));
     return card;
@@ -87,3 +87,8 @@ for (const boton of filtros) {
   });
 }
 mostrarProductos(productos.dataset.tema || 'todos');
+
+const guiaSolicitada = new URLSearchParams(location.search).get('guia');
+const guia = catalogo.find(kit => kit.id === guiaSolicitada &&
+  (!productos.dataset.tema || kit.temas.includes(productos.dataset.tema)));
+if (guia) mostrarFicha(guia);
